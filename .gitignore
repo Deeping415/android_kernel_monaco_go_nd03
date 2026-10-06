@@ -1,0 +1,35 @@
+# kernel build artifacts
+*.o
+*.o.*
+.*.cmd
+*.a
+*.s
+*.ko
+*.mod
+*.mod.c
+.*.mod.cmd
+*.order
+*.symvers
+.vmlinux*
+vmlinux*
+System.map
+.tmp_*
+config_data.gz
+*.dtb
+*.dtbo
+Image
+Image.gz
+zImage
+xipImage
+uImage
+bootpImage
+# generated headers/config
+.config
+.config.old
+include/config/
+include/generated/
+arch/arm/include/generated/
+# scratch
+*.log
+*.rej
+*.orig
