@@ -11,7 +11,7 @@
 *.order
 *.symvers
 .vmlinux*
-vmlinux*
+/vmlinux*
 System.map
 .tmp_*
 config_data.gz
