@@ -2,3 +2,7 @@
 # ignore all subdirs except stub
 !/stub/
 */
+!/dataipa/
+!/dataipa/**/
+!/video/
+!/video/**/

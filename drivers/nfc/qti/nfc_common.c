@@ -22,6 +22,9 @@ int nfc_parse_dt(struct device *dev, struct platform_gpio *nfc_gpio,
 
 	if (interface == PLATFORM_IF_I2C) {
 		nfc_gpio->irq = of_get_named_gpio(np, DTS_IRQ_GPIO_STR, 0);
+		if (nfc_gpio->irq == -ENOENT &&
+		    of_device_is_compatible(np, "tms,nfc"))
+			nfc_gpio->irq = of_get_named_gpio(np, "nxp,pn544-irq", 0);
 		if ((!gpio_is_valid(nfc_gpio->irq))) {
 			pr_err("nfc irq gpio invalid %d\n", nfc_gpio->irq);
 			return -EINVAL;
@@ -30,12 +33,18 @@ int nfc_parse_dt(struct device *dev, struct platform_gpio *nfc_gpio,
 	}
 
 	nfc_gpio->ven = of_get_named_gpio(np, DTS_VEN_GPIO_STR, 0);
+	if (nfc_gpio->ven == -ENOENT &&
+	    of_device_is_compatible(np, "tms,nfc"))
+		nfc_gpio->ven = of_get_named_gpio(np, "nxp,pn544-ven", 0);
 	if ((!gpio_is_valid(nfc_gpio->ven))) {
 		pr_err("nfc ven gpio invalid %d\n", nfc_gpio->ven);
 		return -EINVAL;
 	}
 
 	nfc_gpio->dwl_req = of_get_named_gpio(np, DTS_FWDN_GPIO_STR, 0);
+	if (nfc_gpio->dwl_req == -ENOENT &&
+	    of_device_is_compatible(np, "tms,nfc"))
+		nfc_gpio->dwl_req = of_get_named_gpio(np, "nxp,pn544-fw-dwnld", 0);
 	if ((!gpio_is_valid(nfc_gpio->dwl_req))) {
 		pr_err("nfc dwl_req gpio invalid %d\n", nfc_gpio->dwl_req);
 		return -EINVAL;
@@ -659,7 +668,7 @@ long nfc_dev_ioctl(struct file *pfile, unsigned int cmd, unsigned long arg)
 	if (!nfc_dev)
 		return -ENODEV;
 
-	pr_debug("%s cmd = %x arg = %zx\n", __func__, cmd, arg);
+	pr_debug("%s cmd = %x arg = %lx\n", __func__, cmd, arg);
 
 	switch (cmd) {
 	case NFC_SET_PWR:

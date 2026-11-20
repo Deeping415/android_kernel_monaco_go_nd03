@@ -2715,7 +2715,16 @@ static int snd_soc_component_initialize(struct snd_soc_component *component,
 	INIT_LIST_HEAD(&component->card_list);
 	mutex_init(&component->io_mutex);
 
-	component->name = fmt_single_name(dev, &component->id);
+	/*
+	 * The smart PA module must register under the component name the
+	 * prebuilt machine driver looks up in its DAI links.
+	 */
+	if (dev && dev->driver &&
+	    (!strcmp(dev->driver->name, "aw882xx_smartpa") ||
+	     !strcmp(dev->driver->name, "aw889x_smartpa")))
+		component->name = kstrdup("smartpa_codec", GFP_KERNEL);
+	else
+		component->name = fmt_single_name(dev, &component->id);
 	if (!component->name) {
 		dev_err(dev, "ASoC: Failed to allocate name\n");
 		return -ENOMEM;

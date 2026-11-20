@@ -448,6 +448,15 @@ config MSM_BT_POWER
 		Say Y here to compile support for Bluetooth Power driver
 		into the kernel or say M to compile as a module.
 
+config BRCM_BT_LPM
+	bool "Broadcom Bluetooth LPM driver"
+	depends on SERIAL_MSM_GENI
+	help
+		Broadcom Bluetooth low power mode driver. Provides the
+		/proc/bluetooth/sleep interface used by the Broadcom BT HAL
+		and synchronizes the Bluetooth UART clocks with the chip
+		wake lines.
+
 config BTFM_SLIM
 	tristate "MSM Bluetooth/FM Slimbus Device"
 	depends on MSM_BT_POWER

@@ -32,6 +32,7 @@ obj-$(CONFIG_BT_HCIUART_NOKIA)	+= hci_nokia.o
 obj-$(CONFIG_BT_HCIRSI)		+= btrsi.o
 
 obj-$(CONFIG_MSM_BT_POWER)	+= btpower.o
+obj-$(CONFIG_BRCM_BT_LPM)	+= brcm_bt_lpm.o
 
 bt_fm_slim-objs	:= btfm_slim.o btfm_slim_codec.o btfm_slim_slave.o
 

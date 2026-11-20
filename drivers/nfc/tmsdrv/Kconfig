@@ -1,0 +1,33 @@
+#
+# TMS devices
+#
+
+menu "TMS devices support"
+
+config TMS_NFC_DEVICE
+    tristate "TMS NFC Driver"
+    depends on I2C
+    help
+        Say Y here if you have I2C device.
+
+config TMS_GUIDE_DEVICE
+    tristate "TMS Guide Driver"
+    depends on I2C && TMS_NFC_DEVICE
+    select NFC_QTI_I2C
+    help
+        Say Y here to compile guidev for guide device register.
+
+config NXP_SN110T
+    bool "NXP SN110 support through the TMS chip selector"
+    depends on TMS_GUIDE_DEVICE
+    help
+        Use the SNxxx I2C driver when the shared NFC device reports NXP
+        manufacturer information. Expose the original ROM's pn553 node.
+
+config TMS_ESE_DEVICE
+    tristate "TMS ESE Driver"
+    depends on SPI
+    help
+        Say Y here if you have SPI device.
+
+endmenu

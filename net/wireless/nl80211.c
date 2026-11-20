@@ -646,7 +646,8 @@ const struct nla_policy nl80211_policy[NUM_NL80211_ATTR] = {
 	[NL80211_ATTR_TWT_RESPONDER] = { .type = NLA_FLAG },
 	[NL80211_ATTR_HE_OBSS_PD] = NLA_POLICY_NESTED(he_obss_pd_policy),
 	[NL80211_ATTR_VLAN_ID] = NLA_POLICY_RANGE(NLA_U16, 1, VLAN_N_VID - 2),
-	[NL80211_ATTR_HE_BSS_COLOR] = NLA_POLICY_NESTED(he_bss_color_policy),
+	/* attribute 283 carries a raw u32 scan timing value here, accept any payload */
+	[NL80211_ATTR_HE_BSS_COLOR] = { .type = NLA_BINARY },
 	[NL80211_ATTR_TID_CONFIG] =
 		NLA_POLICY_NESTED_ARRAY(nl80211_tid_config_attr_policy),
 	[NL80211_ATTR_CONTROL_PORT_NO_PREAUTH] = { .type = NLA_FLAG },
@@ -7953,6 +7954,12 @@ static int nl80211_trigger_scan(struct sk_buff *skb, struct genl_info *info)
 	request->wiphy = &rdev->wiphy;
 	request->scan_start = jiffies;
 
+	/* scan time value the prebuilt driver expects before channels[] */
+	if (info->attrs[NL80211_ATTR_HE_BSS_COLOR] &&
+	    nla_len(info->attrs[NL80211_ATTR_HE_BSS_COLOR]) == sizeof(u32))
+		request->channels_abi_pad =
+			nla_get_u32(info->attrs[NL80211_ATTR_HE_BSS_COLOR]);
+
 	rdev->scan_req = request;
 	err = rdev_scan(rdev, request);
 
@@ -14164,6 +14171,14 @@ static int nl80211_pre_doit(const struct genl_ops *ops, struct sk_buff *skb,
 	struct wireless_dev *wdev;
 	struct net_device *dev;
 	bool rtnl = ops->internal_flags & NL80211_FLAG_NEED_RTNL;
+
+	if (info->attrs[NL80211_ATTR_HE_BSS_COLOR]) {
+		u32 cmd = info->genlhdr->cmd;
+
+		if (cmd != NL80211_CMD_TRIGGER_SCAN &&
+		    cmd != NL80211_CMD_START_SCHED_SCAN)
+			return -EINVAL;
+	}
 
 	if (rtnl)
 		rtnl_lock();

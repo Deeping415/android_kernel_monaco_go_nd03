@@ -2047,6 +2047,8 @@ struct cfg80211_scan_request {
 	struct cfg80211_scan_info info;
 	bool notified;
 	bool no_cck;
+	/* keeps channels[] at offset 0x68 for prebuilt module layout compatibility */
+	u32 channels_abi_pad;
 
 	/* keep last */
 	struct ieee80211_channel *channels[0];

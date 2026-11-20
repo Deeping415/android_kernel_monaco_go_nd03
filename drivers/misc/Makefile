@@ -1,5 +1,5 @@
 obj-$(CONFIG_ARCH_MONACO)	+= xtc_stubs.o
-obj-$(CONFIG_ARCH_MONACO)	+= xtc_smartpa.o
+# xtc_smartpa.o disabled: the smart PA module is renamed in soc-core
 # SPDX-License-Identifier: GPL-2.0
 #
 # Makefile for misc devices that really don't fit anywhere else.

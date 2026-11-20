@@ -17,6 +17,8 @@ System.map
 config_data.gz
 *.dtb
 *.dtbo
+*.dtb.d.*.tmp
+*.dtb.dts.tmp
 Image
 Image.gz
 zImage
@@ -33,3 +35,7 @@ arch/arm/include/generated/
 *.log
 *.rej
 *.orig
+
+kernel/kheaders_data.tar.xz
+modules.builtin.modinfo
+.version

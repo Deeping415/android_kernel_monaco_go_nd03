@@ -3142,6 +3142,11 @@ int mmc_detect_card_removed(struct mmc_host *host)
 }
 EXPORT_SYMBOL(mmc_detect_card_removed);
 
+struct mmc_host *xtc_wifi_mmc_host;
+EXPORT_SYMBOL(xtc_wifi_mmc_host);
+bool xtc_wifi_rescan_req;
+EXPORT_SYMBOL(xtc_wifi_rescan_req);
+
 void mmc_rescan(struct work_struct *work)
 {
 	struct mmc_host *host =
@@ -3155,6 +3160,22 @@ void mmc_rescan(struct work_struct *work)
 	if (!mmc_card_is_removable(host) && host->rescan_entered)
 		return;
 	host->rescan_entered = 1;
+
+	/*
+	 * Do not re-detect/remove this host's card during periodic rescans;
+	 * only rescan it when explicitly requested (the request flag is set
+	 * by sdhci_msm_card_detect() together with mmc_detect_change()).
+	 */
+	if (host->index == 2) {
+		xtc_wifi_mmc_host = host;
+		if (!xtc_wifi_rescan_req) {
+			pr_info_ratelimited("%s: xtc: wifi rescan suppressed\n",
+					    mmc_hostname(host));
+			goto out;
+		}
+		xtc_wifi_rescan_req = false;
+		pr_info("%s: xtc: wifi rescan allowed\n", mmc_hostname(host));
+	}
 
 	if (host->trigger_card_event && host->ops->card_event) {
 		mmc_claim_host(host);

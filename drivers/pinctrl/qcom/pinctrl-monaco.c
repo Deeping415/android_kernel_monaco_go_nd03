@@ -8,6 +8,7 @@
 #include <linux/of.h>
 #include <linux/platform_device.h>
 #include <linux/pinctrl/pinctrl.h>
+#include <linux/slab.h>
 
 #include "pinctrl-msm.h"
 
@@ -1599,6 +1600,11 @@ static const int monaco_reserved_gpios[] = {
 	0, 1, 2, 3, 9, 111, -1
 };
 
+/* XTC wires GPIO9 to the BCM4775 AP-status signal. */
+static const int monaco_bbd_reserved_gpios[] = {
+	0, 1, 2, 3, 111, -1
+};
+
 static const struct msm_gpio_wakeirq_map monaco_mpm_map[] = {
 	{0, 84},
 	{3, 13},
@@ -1684,6 +1690,31 @@ static const struct msm_pinctrl_soc_data monaco_pinctrl = {
 
 static int monaco_pinctrl_probe(struct platform_device *pdev)
 {
+	struct device_node *node;
+	struct of_phandle_args args;
+	struct msm_pinctrl_soc_data *soc;
+	bool bbd_ap_status = false;
+
+	for_each_compatible_node(node, NULL, "ssp,bcm4775") {
+		if (!of_device_is_available(node) ||
+		    of_parse_phandle_with_args(node, "ap-status", "#gpio-cells", 0, &args))
+			continue;
+		bbd_ap_status = args.np == pdev->dev.of_node &&
+			args.args_count == 2 && args.args[0] == 9 && args.args[1] == 0;
+		of_node_put(args.np);
+		if (bbd_ap_status) {
+			of_node_put(node);
+			break;
+		}
+	}
+	if (bbd_ap_status) {
+		soc = devm_kmemdup(&pdev->dev, &monaco_pinctrl, sizeof(*soc), GFP_KERNEL);
+		if (!soc)
+			return -ENOMEM;
+		soc->reserved_gpios = monaco_bbd_reserved_gpios;
+		dev_info(&pdev->dev, "GPIO9 enabled for BCM4775 AP status\n");
+		return msm_pinctrl_probe(pdev, soc);
+	}
 	return msm_pinctrl_probe(pdev, &monaco_pinctrl);
 }
 

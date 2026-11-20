@@ -10,6 +10,8 @@
 #include <linux/module.h>
 #include <linux/slab.h>
 #include <linux/types.h>
+#include <linux/jiffies.h>
+#include <linux/mmc/host.h>
 
 int xtc_bigdata_printf(const char *fmt, ...)
 {
@@ -64,8 +66,16 @@ int get_wifi_crash_count(void)
 }
 EXPORT_SYMBOL(get_wifi_crash_count);
 
-int sdhci_msm_card_detect(void)
+extern struct mmc_host *xtc_wifi_mmc_host;
+extern bool xtc_wifi_rescan_req;
+
+int sdhci_msm_card_detect(int slot, int cd)
 {
+	if (xtc_wifi_mmc_host) {
+		xtc_wifi_rescan_req = true;
+		mmc_detect_change(xtc_wifi_mmc_host,
+				  cd > 0 ? msecs_to_jiffies(cd) : 0);
+	}
 	return 0;
 }
 EXPORT_SYMBOL(sdhci_msm_card_detect);

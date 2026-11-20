@@ -4311,6 +4311,51 @@ static int msm_geni_serial_read_dtsi(struct platform_device *pdev,
 	return ret;
 }
 
+/* Bluetooth LPM (brcm_bt_lpm) hooks */
+static struct uart_port *btlpm_uport;
+
+struct uart_port *msm_hs_get_uart_port_btlpm(void)
+{
+	return btlpm_uport;
+}
+EXPORT_SYMBOL(msm_hs_get_uart_port_btlpm);
+
+int msm_geni_serial_set_mctrl_btlpm(unsigned int mctrl)
+{
+	struct uart_port *uport = msm_hs_get_uart_port_btlpm();
+
+	pr_info("msm_geni_serial.c: into msm_geni_serial_set_mctrl_btlpm, mctrl: %d\n",
+		mctrl);
+	if (!uport) {
+		pr_err("msm_geni_serial.c: get_uart_port_btlpm failed\n");
+		return -ENODEV;
+	}
+
+	msm_geni_serial_set_mctrl(uport, mctrl);
+	return 0;
+}
+EXPORT_SYMBOL(msm_geni_serial_set_mctrl_btlpm);
+
+void msm_hs_request_clock_on_btlpm(void)
+{
+	struct uart_port *uport = msm_hs_get_uart_port_btlpm();
+
+	if (uport && pm_runtime_enabled(uport->dev))
+		pm_runtime_get_sync(uport->dev);
+}
+EXPORT_SYMBOL(msm_hs_request_clock_on_btlpm);
+
+void msm_hs_request_clock_off_btlpm(void)
+{
+	struct uart_port *uport = msm_hs_get_uart_port_btlpm();
+
+	if (uport && pm_runtime_enabled(uport->dev)) {
+		pm_runtime_mark_last_busy(uport->dev);
+		pm_runtime_put_autosuspend(uport->dev);
+	}
+}
+EXPORT_SYMBOL(msm_hs_request_clock_off_btlpm);
+
 static int msm_geni_serial_probe(struct platform_device *pdev)
 {
 	int ret = 0;
@@ -4374,6 +4419,9 @@ static int msm_geni_serial_probe(struct platform_device *pdev)
 
 	uport->dev = &pdev->dev;
 	dev_port->is_console = is_console;
+
+	if (strcmp(id->compatible, "qcom,msm-geni-serial-hs") == 0)
+		btlpm_uport = uport;
 
 	ret = msm_geni_serial_read_dtsi(pdev, dev_port);
 	if (ret)

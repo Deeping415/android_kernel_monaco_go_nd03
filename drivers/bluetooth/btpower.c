@@ -139,6 +139,10 @@ static struct bt_power bt_vreg_info_wcn399x = {
 	.num_vregs = 5,
 };
 
+static struct bt_power bt_vreg_info_bcm430132 = {
+	.compatible = "qca,bcm430132",
+};
+
 static struct bt_power bt_vreg_info_qca_auto = {
 	.compatible = "qcom,qca-auto-converged",
 	.vregs = (struct bt_power_vreg_data []) {
@@ -196,7 +200,7 @@ static struct bt_power bt_vreg_info_qcc5100 = {
 
 static const struct of_device_id bt_power_match_table[] = {
 	{	.compatible = "qcom,qca6174", .data = &bt_vreg_info_qca6174},
-	{	.compatible = "qcom,wcn3990", .data = &bt_vreg_info_wcn399x},
+	{	.compatible = "qca,bcm430132", .data = &bt_vreg_info_bcm430132},
 	{	.compatible = "qcom,qca6390", .data = &bt_vreg_info_qca6390},
 	{	.compatible = "qcom,qca6490", .data = &bt_vreg_info_qca6490},
 	{	.compatible = "qcom,wcn6750-bt", .data = &bt_vreg_info_wcn6750},

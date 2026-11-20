@@ -303,6 +303,7 @@ int nfc_i2c_dev_probe(struct i2c_client *client, const struct i2c_device_id *id)
 	nfc_dev->nfc_write = i2c_write;
 	nfc_dev->nfc_enable_intr = i2c_enable_irq;
 	nfc_dev->nfc_disable_intr = i2c_disable_irq;
+	nfc_dev->gpio = nfc_gpio;
 
 	ret = configure_gpio(nfc_gpio.ven, GPIO_OUTPUT);
 	if (ret) {
@@ -343,7 +344,8 @@ int nfc_i2c_dev_probe(struct i2c_client *client, const struct i2c_device_id *id)
 	spin_lock_init(&i2c_dev->irq_enabled_lock);
 
 	ret = nfc_misc_probe(nfc_dev, &nfc_i2c_dev_fops, DEV_COUNT,
-				NFC_CHAR_DEV_NAME, CLASS_NAME);
+			of_device_is_compatible(client->dev.of_node, "tms,nfc") ?
+			"pn553" : NFC_CHAR_DEV_NAME, CLASS_NAME);
 	if (ret) {
 		pr_err("%s: nfc_misc_probe failed\n", __func__);
 		goto err_mutex_destroy;
@@ -404,6 +406,7 @@ err:
 	pr_err("%s: failed\n", __func__);
 	return ret;
 }
+EXPORT_SYMBOL_GPL(nfc_i2c_dev_probe);
 
 int nfc_i2c_dev_remove(struct i2c_client *client)
 {
@@ -447,6 +450,7 @@ int nfc_i2c_dev_remove(struct i2c_client *client)
 	kfree(nfc_dev);
 	return ret;
 }
+EXPORT_SYMBOL_GPL(nfc_i2c_dev_remove);
 
 int nfc_i2c_dev_suspend(struct device *device)
 {
@@ -470,6 +474,7 @@ int nfc_i2c_dev_suspend(struct device *device)
 	}
 	return 0;
 }
+EXPORT_SYMBOL_GPL(nfc_i2c_dev_suspend);
 
 int nfc_i2c_dev_resume(struct device *device)
 {
@@ -493,6 +498,7 @@ int nfc_i2c_dev_resume(struct device *device)
 	}
 	return 0;
 }
+EXPORT_SYMBOL_GPL(nfc_i2c_dev_resume);
 
 static const struct i2c_device_id nfc_i2c_dev_id[] = {
 	{NFC_I2C_DEV_ID, 0},

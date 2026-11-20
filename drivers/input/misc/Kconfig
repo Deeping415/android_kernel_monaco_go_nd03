@@ -914,4 +914,13 @@ config INPUT_STPMIC1_ONKEY
 	  To compile this driver as a module, choose M here: the
 	  module will be called stpmic1_onkey.
 
+config INPUT_HALL
+	tristate "Hall sensor support"
+	help
+	  Say Y here to enable the hall switch driver. It reports the
+	  hall sensor state through an input device and /proc/xtchall.
+
+	  To compile this driver as a module, choose M here: the
+	  module will be called hall_sensor.
+
 endif
